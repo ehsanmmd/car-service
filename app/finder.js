@@ -29,7 +29,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Brand from "./brand";
-import { services, centers, times, fa, offer } from "./catalog";
+import { useClock } from "./use-clock";
+import { earliest } from "./schedule";
+import { services, centers, fa, offer } from "./catalog";
 const icons = [
   LayoutGrid,
   Droplets,
@@ -169,7 +171,8 @@ function City({ items, focus, setFocus }) {
     </section>
   );
 }
-export default function Finder() {
+export default function Finder({ initial }) {
+  const clock = useClock(initial);
   const [service, S] = useState(0),
     [q, Q] = useState(""),
     [saved, B] = useState([]),
@@ -217,6 +220,7 @@ export default function Finder() {
         normalize(c.name + c.address).includes(normalize(q)),
     )
     .map((c) => offer(c, service))
+    .map((c) => ({ ...c, ...earliest(clock, c.seed) }))
     .filter((c) => c.price <= limit)
     .sort(
       (a, b) =>
@@ -347,7 +351,7 @@ export default function Finder() {
                   </p>
                   <p className="time">
                     <Clock3 />
-                    اولین نوبت آزاد <b>امروز، {times[c.time]}</b>
+                    اولین نوبت آزاد <b>{c.when}</b>
                   </p>
                   <footer>
                     <span>

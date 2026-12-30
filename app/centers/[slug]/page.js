@@ -5,12 +5,12 @@ import {
   MapPin,
   Star,
   Clock3,
-  CalendarDays,
   CheckCircle2,
   Circle,
 } from "lucide-react";
+import Calendar from "../../calendar";
 import Brand from "../../brand";
-import { centers, offer, fa, services, times } from "../../catalog";
+import { centers, offer, fa, services } from "../../catalog";
 const durations = [0, 30, 45, 40, 30, 90, 60];
 async function getCenter(params) {
   const { slug } = await params;
@@ -94,27 +94,14 @@ export default async function Details({ params, searchParams }) {
               );
             })}
           </section>
-          <section aria-live="polite">
-            <h2>
-              <CalendarDays />
-              نوبت‌های امروز
-            </h2>
-            <p>
-              {services[selected]} · {fa(durations[selected])} دقیقه
-            </p>
-            <div className="slots">
-              {times.slice(current.time, current.time + 3).map((t) => (
-                <b key={t}>{t}</b>
-              ))}
-            </div>
-            <div className="row estimate">
-              <span>قیمت پایه</span>
-              <strong>{fa(current.price * 1000)} تومان</strong>
-            </div>
-            <small>
-              این زمان‌ها نمونه هستند و هنوز امکان ثبت رزرو وجود ندارد.
-            </small>
-          </section>
+          <Calendar
+            key={current.href}
+            initial={Date.now()}
+            seed={current.seed}
+            service={selected}
+            duration={durations[selected]}
+            price={current.price}
+          />
         </div>
       </main>
     </>

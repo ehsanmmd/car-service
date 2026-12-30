@@ -132,19 +132,6 @@ export const centers = [
   }),
 );
 export const fa = (n) => n.toLocaleString("fa-IR");
-export const times = [
-  "۱۰:۳۰",
-  "۱۱:۰۰",
-  "۱۱:۳۰",
-  "۱۲:۰۰",
-  "۱۴:۰۰",
-  "۱۵:۳۰",
-  "۱۶:۰۰",
-  "۱۷:۳۰",
-  "۱۸:۳۰",
-  "۱۹:۰۰",
-];
-
 export function offer(c, service) {
   const type = service || c.type;
   return {
@@ -155,6 +142,6 @@ export function offer(c, service) {
       type === c.type
         ? c.base
         : [0, 340, 250, 420, 300, 480, 390][type] + 10 * c.id,
-    time: (c.id + type - c.type + 8) % 8,
+    seed: c.id * 7 + type,
   };
 }

@@ -1,6 +1,6 @@
 # ServiceFlow
 
-Persian, RTL service finder built with Next.js. The initial directory is rendered at build time. Search, service selection, sorting, map pins and saved centers run locally. Prices are in thousands of tomans in the dataset. The map is an original schematic illustration generated with `node map.mjs`. All listings, locations and times are fictional. No reservations are written.
+Persian, RTL service finder built with Next.js. The directory is rendered on request to show the next available appointment. Search, service selection, sorting, map pins and saved centers run locally. Prices are in thousands of tomans in the dataset. The map is an original schematic illustration generated with `node map.mjs`. All listings, locations and times are fictional. No reservations are written.
 
 ## Run
 
@@ -19,4 +19,8 @@ Use Node 24 and run `npm ci`, then `npm run dev`. For production run `npm run bu
 
 ## Center details
 
-Open a card or map pin to visit a server-rendered route such as `/centers/parsian?service=6`. The slug identifies the center. The optional service number selects an offer, falling back to the primary service if unsupported. The directory and detail page share the pricing and time calculations in `app/catalog.js`. Hours, durations and available times are illustrative.
+Open a card or map pin to visit a server-rendered route such as `/centers/parsian?service=6`. The slug identifies the center. The optional service number selects an offer, falling back to the primary service if unsupported. The directory and detail page share the pricing in `app/catalog.js` and availability in `app/schedule.js`. Hours, durations and available times are illustrative.
+
+## Jalali calendar
+
+The picker shows 28 days from today in Tehran, seven at a time. It uses Intl for the Persian calendar and the Asia/Tehran time zone. The finder and picker refresh at each minute boundary and on tab visibility changes. Sample capacity depends on the date, center and service. Changing the day or service clears the selected time. The selection stays in memory and does not reserve capacity.
