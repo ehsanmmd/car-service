@@ -1,4 +1,4 @@
-import { occupancy } from "../../database";
+import { getOccupancy } from "../../storage";
 import { notFound } from "next/navigation";
 import CenterView from "../../center-view";
 import { centers, services } from "../../catalog";
@@ -28,7 +28,7 @@ export default async function Details({ params, searchParams }) {
     <CenterView
       c={c}
       service={service}
-      occupied={occupancy()}
+      occupied={await getOccupancy()}
       initial={Date.now()}
     />
   );

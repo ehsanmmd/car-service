@@ -14,7 +14,7 @@ Compare service prices and appointment times across eight sample centers, choose
 2. Open [Parsian's periodic service](http://localhost:3000/centers/parsian?service=6). Choose a day and time, then enter sample details and review the price.
 3. Confirm and visit [رزروهای من](http://localhost:3000/bookings) to see the tracking code. Cancel the booking to release the slot.
 
-The hosted demo is private. All centers, ratings, prices and opening hours are fictional. Google Maps shows approximate neighborhood coordinates, not verified garage locations. No request goes to a real service center.
+[Open the live demo on Vercel](https://car-service-sepia.vercel.app/). All centers, ratings, prices and opening hours are fictional. Google Maps shows approximate neighborhood coordinates, not verified garage locations. No request goes to a real service center.
 
 <p>
   <img src="docs/calendar.png" width="265" alt="Jalali calendar with a selected appointment">
@@ -66,7 +66,9 @@ The picker shows 28 days from today in Tehran, seven at a time. It uses Intl for
 
 Use sample vehicle and contact data. These fields are for the review screen only and are never submitted. Confirmation sends the center slug, service number, Tehran day and start minute to the server. No real center is contacted.
 
-The server requires Node 24 and a writable persistent filesystem. The default database is `.data/serviceflow.sqlite`. Override it with `SERVICEFLOW_DB`. Use one host with one shared database file. Separate serverless instances with ephemeral storage will not coordinate capacity.
+On Vercel, use Node 24 and connect a private Vercel Blob store with `BLOB_READ_WRITE_TOKEN`. Each request reads a snapshot into SQLite. Writes check the snapshot version and retry on conflicts. This design is for small demos because every change rewrites the booking history.
+
+Local development uses Node 24 and a writable persistent filesystem. The default database is `.data/serviceflow.sqlite`. Override it with `SERVICEFLOW_DB`. Use one host with one shared database file. Separate serverless instances with ephemeral storage will not coordinate capacity.
 
 - `GET /api/bookings` returns occupied intervals without personal identifiers and the current browser's own reservations. A 60-day HttpOnly cookie identifies that browser. Clearing cookies loses access. This demo has no account recovery or cross-device login.
 - `POST /api/bookings` validates the service, date and time against the demo schedule and derives price and duration from the catalog. Each center has one bay. A single conditional SQLite insert prevents overlapping active intervals, even for different services. Identical active requests from the same browser return the existing receipt. Other conflicts return HTTP 409.

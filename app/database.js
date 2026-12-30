@@ -10,6 +10,10 @@ function database() {
   if (connection) return connection;
   const file = process.env.SERVICEFLOW_DB || ".data/serviceflow.sqlite";
   mkdirSync(dirname(file), { recursive: true });
+  connection = openDatabase(file);
+  return connection;
+}
+export function openDatabase(file) {
   const db = new DatabaseSync(file);
   db.exec(`
  PRAGMA busy_timeout=4000;
@@ -22,26 +26,25 @@ function database() {
  CREATE INDEX IF NOT EXISTS occupied ON bookings(slug,day,minute,end) WHERE cancelled=0;
  CREATE INDEX IF NOT EXISTS personal ON bookings(owner,day);
  `);
-  connection = db;
   return db;
 }
-export function occupancy() {
+export function occupancy(db = database()) {
   const { today } = tehranClock(Date.now());
-  return database()
+  return db
     .prepare(
       "SELECT slug,day,minute,end FROM bookings WHERE cancelled=0 AND day>=? ORDER BY day,minute,slug",
     )
     .all(today)
     .map((row) => ({ ...row }));
 }
-export function personal(owner) {
-  return database()
+export function personal(owner, db = database()) {
+  return db
     .prepare(
       "SELECT code,slug,day,minute,service,price,cancelled FROM bookings WHERE owner=? ORDER BY cancelled,day,minute",
     )
     .all(owner);
 }
-export function reserve(owner, input) {
+export function reserve(owner, input, db = database()) {
   const { slug, service, day, minute } = input || {};
   const center = centers.find((c) => c.slug === slug);
   const clock = tehranClock(Date.now());
@@ -60,7 +63,6 @@ export function reserve(owner, input) {
   const code = "SF-" + randomUUID().slice(0, 8).toUpperCase();
   const end = minute + durations[service];
   // A single SQLite write statement serializes the overlap check with insertion.
-  const db = database();
   const result = db
     .prepare(
       `INSERT INTO bookings(code,owner,slug,service,day,minute,end,price)
@@ -90,11 +92,11 @@ export function reserve(owner, input) {
     .get(owner, slug, service, day, minute);
   return previous ? { status: 200, code: previous.code } : { status: 409 };
 }
-export function cancel(owner, code) {
+export function cancel(owner, code, db = database()) {
   const { today, minute } = tehranClock(Date.now());
   return (
     typeof code === "string" &&
-    database()
+    db
       .prepare(
         `UPDATE bookings SET cancelled=1 WHERE owner=? AND code=? AND cancelled=0 AND (day>? OR (day=? AND minute>?))`,
       )

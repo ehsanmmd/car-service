@@ -1,0 +1,9 @@
+.data
+.env*
+docs
+reports
+deploy
+*.test.mjs
+test.mjs
+measure.mjs
+accessibility.mjs
