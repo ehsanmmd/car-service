@@ -1,0 +1,18 @@
+# ServiceFlow
+
+Persian, RTL service finder built with Next.js. The initial directory is rendered at build time. Search, service selection, sorting, map pins and saved centers run locally. Prices are in thousands of tomans in the dataset. The map is an original schematic illustration generated with `node map.mjs`. All listings, locations and times are fictional. No reservations are written.
+
+## Run
+
+Use Node 24 and run `npm ci`, then `npm run dev`. For production run `npm run build` then `npm start`. With the server running on port 3000, run `npm test` in another terminal. Set CHROME to your Chromium executable if it differs from /usr/bin/chromium.
+
+## Sample photography
+
+- p2 https://images.unsplash.com/photo-1625047509248-ec889cbff17f
+- p7 https://images.unsplash.com/photo-1487754180451-c456f719a1fc
+- q6 https://images.unsplash.com/photo-1613214149922-f1809c99b414
+- q8 https://images.unsplash.com/photo-1520340356584-f9917d1eea6f
+- p1 https://images.unsplash.com/photo-1486262715619-67b85e0b08d3
+- p6 https://images.unsplash.com/photo-1607860108855-64acf2078ed9
+- p3 https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f
+- q4 https://images.unsplash.com/photo-1599256872237-5dcc0fbe9668
