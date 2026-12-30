@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import {
-  CarFront,
   MapPin,
   Heart,
   ChevronDown,
@@ -17,10 +16,6 @@ import {
   BatteryCharging,
   Wrench,
   Disc3,
-  Plus,
-  Minus,
-  LocateFixed,
-  Maximize2,
   X,
   Map as MapIcon,
   List,
@@ -28,6 +23,7 @@ import {
   Settings2,
 } from "lucide-react";
 import Link from "next/link";
+import GoogleMap from "./google-map";
 import Brand from "./brand";
 import { useClock } from "./use-clock";
 import { useBookings, ConnectionWarning } from "./use-bookings";
@@ -43,137 +39,6 @@ const icons = [
   Wrench,
   Settings2,
 ];
-const labels = [
-  ["شهرک غرب", 23, 32],
-  ["ونک", 55, 9],
-  ["گیشا", 13, 49],
-  ["امیرآباد", 34, 54],
-  ["یوسف‌آباد", 50, 30],
-  ["عباس‌آباد", 80, 64],
-  ["فاطمی", 47, 66],
-  ["جردن", 79, 17],
-  ["انقلاب", 31, 86],
-  ["پارک لاله", 27, 74],
-  ["پارک آب و آتش", 69, 39],
-  ["تهران", 59, 56],
-];
-function City({ items, focus, setFocus }) {
-  const [zoom, Z] = useState(1),
-    [offset, O] = useState([0, 0]),
-    [full, F] = useState(false),
-    drag = useRef();
-  function reset(z = 1) {
-    Z(z);
-    O([0, 0]);
-  }
-  return (
-    <section
-      aria-label="نقشه مراکز"
-      className={"city " + (full ? "full" : "")}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") F(false);
-      }}
-      onPointerDown={(e) => {
-        if (e.target.closest("button,a")) return;
-        drag.current = [e.clientX - offset[0], e.clientY - offset[1]];
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onLostPointerCapture={() => (drag.current = null)}
-      onPointerMove={(e) => {
-        if (!drag.current) return;
-        O(
-          [e.clientX, e.clientY].map((p, i) => {
-            let limit =
-              ([e.currentTarget.clientWidth, e.currentTarget.clientHeight][i] *
-                (zoom * 1.5 - 1)) /
-              2;
-            return Math.max(-limit, Math.min(limit, p - drag.current[i]));
-          }),
-        );
-      }}
-    >
-      <div
-        className="plane"
-        style={{
-          transform:
-            "translate(" +
-            offset[0] +
-            "px," +
-            offset[1] +
-            "px) scale(" +
-            zoom +
-            ")",
-        }}
-      >
-        {labels.map(([n, x, y]) => (
-          <span
-            key={n}
-            style={{
-              left: x + "%",
-              top: y + "%",
-              color: n.startsWith("پارک") ? "#378556" : undefined,
-            }}
-          >
-            {n}
-          </span>
-        ))}
-        <i />
-        {items.map((c) => (
-          <Link
-            prefetch={false}
-            href={c.href}
-            aria-label={fa(c.price) + " هزار تومان، " + c.name}
-            key={c.id}
-            className={"pin " + (focus === c.id ? "lit" : "")}
-            style={{
-              left: c.x + "%",
-              top: c.y + "%",
-              transform: "translate(-50%,-50%) scale(" + 1 / zoom + ")",
-            }}
-            onMouseEnter={() => setFocus(c.id)}
-            onMouseLeave={() => setFocus(null)}
-          >
-            {fa(c.price)} هزار
-          </Link>
-        ))}
-      </div>
-      <button
-        className="expand"
-        aria-label={full ? "بستن" : "نقشه بزرگ"}
-        onClick={() => {
-          F(!full);
-          reset();
-        }}
-      >
-        {full ? <X /> : <Maximize2 />}
-      </button>
-      <div className="zoom">
-        <button
-          aria-label="بزرگنمایی"
-          disabled={zoom >= 2}
-          onClick={() => Z(zoom + 0.5)}
-        >
-          <Plus />
-        </button>
-        <button
-          aria-label="کوچک‌نمایی"
-          disabled={zoom <= 1}
-          onClick={() => reset(zoom - 0.5)}
-        >
-          <Minus />
-        </button>
-      </div>
-      <button
-        className="reset"
-        aria-label="بازنشانی نقشه"
-        onClick={() => reset()}
-      >
-        <LocateFixed />
-      </button>
-      <small>نقشه نمایشی تهران</small>
-    </section>
-  );
-}
 export default function Finder({ initial, occupied }) {
   const { busy, offline } = useBookings(occupied);
   const clock = useClock(initial);
@@ -185,7 +50,7 @@ export default function Finder({ initial, occupied }) {
     [limit, L] = useState(900),
     [high, H] = useState(false),
     [modal, M] = useState(null),
-    [focus, F] = useState(null),
+    [selectedSlug, selectSlug] = useState(null),
     [map, P] = useState(false),
     dialog = useRef();
   useEffect(() => {
@@ -241,6 +106,11 @@ export default function Finder({ initial, occupied }) {
           sort
         ],
     );
+  const current = items.find((c) => c.slug === selectedSlug) ?? items[0];
+  function showMap(slug) {
+    selectSlug(slug);
+    P(true);
+  }
   return (
     <>
       <header>
@@ -303,6 +173,23 @@ export default function Finder({ initial, occupied }) {
             );
           })}
         </div>
+        <button
+          className={"mobile primary" + (map ? " returnList" : "")}
+          aria-expanded={map}
+          onClick={() => P(!map)}
+        >
+          {map ? (
+            <>
+              <List />
+              لیست مراکز
+            </>
+          ) : (
+            <>
+              <MapIcon />
+              نمایش نقشه
+            </>
+          )}
+        </button>
         <div className={"split " + (map ? "mobileMap" : "")}>
           <div className="results">
             <div className="tools">
@@ -335,12 +222,7 @@ export default function Finder({ initial, occupied }) {
               </button>
             </div>
             {items.map((c) => (
-              <article
-                key={c.id}
-                className={focus === c.id ? "hover" : ""}
-                onMouseEnter={() => F(c.id)}
-                onMouseLeave={() => F(null)}
-              >
+              <article key={c.id} className={current === c ? "hover" : ""}>
                 <div className="photo">
                   <img
                     decoding="async"
@@ -372,10 +254,14 @@ export default function Finder({ initial, occupied }) {
                       {fa(c.rating)} <small>({fa(c.reviews)})</small>
                     </div>
                   </div>
-                  <p>
+                  <button
+                    className="locateCenter"
+                    aria-label={c.address + "، نمایش روی نقشه"}
+                    onClick={() => showMap(c.slug)}
+                  >
                     <MapPin />
                     {c.address}
-                  </p>
+                  </button>
                   <p className="time">
                     <Clock3 />
                     اولین نوبت آزاد <b>{c.when}</b>
@@ -411,21 +297,13 @@ export default function Finder({ initial, occupied }) {
               </aside>
             )}
           </div>
-          <City items={items} focus={focus} setFocus={F} />
+          <GoogleMap
+            items={items}
+            current={current}
+            mobile={map}
+            onSelect={selectSlug}
+          />
         </div>
-        <button className="mobile primary" onClick={() => P(!map)}>
-          {map ? (
-            <>
-              <List />
-              لیست مراکز
-            </>
-          ) : (
-            <>
-              <MapIcon />
-              نمایش نقشه
-            </>
-          )}
-        </button>
       </main>
       <dialog
         aria-label={
@@ -488,8 +366,9 @@ export default function Finder({ initial, occupied }) {
           ) : modal === "help" ? (
             <>
               <h2>راهنمای جستجو</h2>خدمت مورد نظر را انتخاب کنید. نام مرکز یا
-              محله را جستجو کنید و روی قیمت در نقشه بزنید تا نوبت‌ها را ببینید.
-              با انتخاب قلب، مرکز در همین مرورگر ذخیره می‌شود. اطلاعات مراکز و
+              محله را جستجو کنید. روی نشانی مرکز بزنید تا محدودهٔ آن را در نقشه
+              گوگل ببینید. از فهرست بالای نقشه برای تغییر مرکز استفاده کنید. با
+              انتخاب قلب، مرکز در همین مرورگر ذخیره می‌شود. اطلاعات مراکز و
               نوبت‌ها نمونه هستند.
             </>
           ) : modal === "city" ? (

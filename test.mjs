@@ -23,7 +23,12 @@ try {
       viewport: { width, height: 900 },
     });
     const page = await context.newPage();
-    page.setDefaultTimeout(3500);
+    page.setDefaultTimeout(6000);
+    // Keep the application tests independent of external network availability.
+    await page.route("https://www.google.com/maps?**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<main>Map</main>" }),
+    );
+
     await page.goto("http://localhost:3000", { waitUntil: "networkidle" });
     await page.screenshot({ path: "/tmp/s" + width + ".png" });
     assert.equal(
@@ -34,6 +39,14 @@ try {
     assert.equal(await page.locator(".skip:focus").count(), 1);
     await page.keyboard.press("Enter");
     await page.locator("main:focus").waitFor();
+    if (width < 930) {
+      const toggle = page.locator(".mobile");
+      await toggle.click();
+      const frame = page.locator(".mapCanvas iframe");
+      await frame.waitFor();
+      assert.ok((await toggle.boundingBox()).y < (await frame.boundingBox()).y);
+      await toggle.click();
+    }
     await context.setOffline(true);
     await page.locator(".connection").waitFor();
     await page.locator("input[type=search]").fill("ونک");
@@ -45,7 +58,20 @@ try {
     assert.equal(await cards.count(), 8);
     await page.locator("input[type=search]").fill("ونک");
     assert.equal(await cards.count(), 1);
-    assert.equal(await page.locator(".pin").count(), 1);
+    assert.equal(await page.locator(".mapPicker option").count(), 1);
+    if (width < 930)
+      assert.equal(await page.locator(".mapCanvas iframe").count(), 0);
+    await page.locator(".locateCenter").click();
+    const map = page.locator(".mapCanvas iframe");
+    await map.waitFor();
+    const location = new URL(await map.getAttribute("src"));
+    assert.equal(location.origin, "https://www.google.com");
+    assert.equal(location.searchParams.get("q"), "35.7571,51.4029");
+    assert.equal(location.searchParams.get("output"), "embed");
+    assert.ok(
+      await page.getByRole("button", { name: "مرکز بعدی" }).isDisabled(),
+    );
+    if (width < 930) await page.locator(".mobile").click();
     await page.locator(".photo button").click();
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("nav button").nth(1).click();
@@ -54,7 +80,18 @@ try {
     await page.locator(".services button").nth(2).click();
     assert.equal(await cards.count(), 2);
     if (width < 930) await page.locator(".mobile").click();
-    await page.locator(".pin").first().click();
+    await page.getByRole("button", { name: "مرکز بعدی" }).click();
+    assert.equal(
+      await page.locator(".mapPicker select").inputValue(),
+      "nilgoon",
+    );
+    await page.locator(".mapPicker select").selectOption("almas");
+    assert.match(await map.getAttribute("src"), /35\.7733,51\.374/);
+    assert.equal(
+      await page.locator(".mapSummary a.primary").getAttribute("href"),
+      "/centers/almas?service=2",
+    );
+    await page.locator(".mapSummary a.primary").click();
     await page.waitForURL("**/centers/almas?service=2");
     await page.locator(".slots button:enabled").first().waitFor();
     assert.equal(await page.locator(".slots button").count(), 10);

@@ -4,7 +4,7 @@
 
 A driver in Tehran compares centers by service, price and earliest appointment. While they fill out a form, another driver may take the slot. A useful booking experience needs to handle both a stale calendar and a confirmation that disappears on a weak connection.
 
-The prototype uses eight fictional centers, one service bay per center and a 28-day booking window. The map is schematic. These choices make it possible to test scheduling and recovery without involving a real business.
+The prototype uses eight fictional centers, one service bay per center and a 28-day booking window. The Google Maps embed shows one approximate neighborhood location at a time. These choices make it possible to test scheduling and recovery without involving a real business.
 
 ## Architecture
 

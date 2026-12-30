@@ -15,12 +15,8 @@ function asset(key, mime, data) {
   assets[key] = [mime, Buffer.from(data).toString("base64")];
 }
 for (const name of readdirSync("public", { recursive: true })) {
-  if (name.endsWith(".webp") || name.endsWith(".svg"))
-    asset(
-      "/" + name,
-      name.endsWith(".svg") ? "image/svg+xml" : "image/webp",
-      read("public/" + name),
-    );
+  if (name.endsWith(".webp"))
+    asset("/" + name, "image/webp", read("public/" + name));
 }
 asset(
   "/font.woff2",

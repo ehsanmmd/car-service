@@ -29,7 +29,7 @@ export default {
     };
     const html = renderToString(<View {...props} />);
     return new Response(
-      `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | سرویس‌فلو</title><link rel="stylesheet" href="/app.css"></head><body><div id="app">${html}</div><script id="data" type="application/json">${JSON.stringify(props).replaceAll("<", "\\u003c")}</script><script type="module" src="/app.js"></script></body></html>`,
+      `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | سرویس‌فلو</title><link rel="stylesheet" href="/app.css?v=8b"></head><body><div id="app">${html}</div><script id="data" type="application/json">${JSON.stringify(props).replaceAll("<", "\\u003c")}</script><script type="module" src="/app.js?v=8"></script></body></html>`,
       {
         status: status || 200,
         headers: {

@@ -326,127 +326,86 @@ footer b {
   border: 1px solid #dae1e6;
   border-radius: 18px;
   height: clamp(510px, calc(100dvh - 290px), 790px);
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-  direction: ltr;
-}
-.city.full {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  height: 100dvh;
-  border: 0;
-  border-radius: 0;
-}
-.plane,
-.plane:before,
-.plane span,
-.plane i,
-.city button,
-.city small,
-.zoom {
-  position: absolute;
-}
-.plane {
-  inset: 0;
-}
-.plane:before {
-  content: "";
-  inset: -25%;
-  background: url(/city.svg) center/100% 100%;
-}
-.plane span {
-  transform: translate(-50%, -50%);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: #687381;
-  text-shadow:
-    0 0 4px white,
-    0 0 4px white;
-}
-.plane span:last-of-type {
-  font-size: 23px;
-  color: #48586a;
-}
-.plane i {
-  left: 51%;
-  top: 49%;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  border: 3px solid white;
-  background: #3685ff;
-  box-shadow:
-    0 0 0 14px #448bff38,
-    0 2px 4px #2745ac66;
-}
-.pin {
-  background: var(--teal);
-  color: white;
-  direction: rtl;
-  border-radius: 22px;
-  padding: 5px 13px;
-  box-shadow: 0 3px 8px #003c4540;
-  border: 2px solid white;
-  font-size: 14px;
-  white-space: nowrap;
-  font-weight: 750;
-}
-.pin:after {
-  content: "";
-  position: absolute;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  transform: rotate(45deg);
-  background: inherit;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-}
-.pin:hover,
-.lit {
-  background: #142b42;
-  color: white;
-  z-index: 1;
-}
-.expand,
-.reset,
-.zoom {
+  display: flex;
+  flex-direction: column;
   background: white;
-  border-radius: 11px;
-  box-shadow: 0 2px 9px #18324e26;
-  left: 16px;
 }
-.city button:not(.pin) {
-  width: 41px;
-  height: 41px;
+.mapCanvas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: #eef2f5;
 }
-.expand {
-  top: 16px;
+.mapCanvas iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
 }
-.reset {
-  bottom: 18px;
+.mapPicker,
+.mapSummary,
+.mapSummary strong,
+.mapSummary a,
+.locateCenter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.zoom {
-  bottom: 70px;
+.mapPicker,
+.mapSummary {
+  padding: 12px;
+  justify-content: space-between;
 }
-.zoom button {
-  position: static;
+.mapPicker select {
+  min-width: 0;
+  font-weight: 700;
+  padding: 8px;
+  text-align: center;
+  text-overflow: ellipsis;
 }
-.zoom button + button {
-  border-top: 1px solid var(--line);
+.mapPicker button {
+  border: 1px solid var(--line);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex: none;
+}
+.mapSummary {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mapSummary small {
+  display: block;
+  margin-top: 5px;
+}
+.mapSummary a:not(.primary),
+.locateCenter {
+  color: #006e67;
+  font-size: 14px;
+}
+.locateCenter {
+  margin: 7px 0;
+  font-weight: 450;
+  text-align: right;
+}
+.locateCenter:hover {
+  text-decoration: underline;
+}
+.mapSummary svg,
+.locateCenter svg {
+  width: 16px;
+}
+.mapSummary strong {
+  font-size: 14px;
+}
+.emptyMap {
+  justify-content: center;
+  align-items: center;
 }
 button:disabled {
   opacity: 0.45;
-}
-.city small {
-  font-size: 11px;
-  right: 0;
-  bottom: 0;
-  background: #ffffffce;
-  padding: 3px 8px;
 }
 dialog {
   border: none;
@@ -500,10 +459,6 @@ aside {
   h2 {
     font-size: 16px;
   }
-  .pin {
-    font-size: 12px;
-    padding: 4px 9px;
-  }
 }
 @media (max-width: 930px) {
   .split {
@@ -513,14 +468,8 @@ aside {
   .mobileMap .results {
     display: none;
   }
-  .mobileMap .city {
-    display: block;
-    height: 65dvh;
-  }
-  .city.full {
-    height: 100dvh;
-  }
   .mobile {
+    z-index: 3;
     display: flex;
     position: fixed;
     bottom: 20px;
@@ -530,6 +479,18 @@ aside {
     border-radius: 40px;
     background: #152b42;
     padding: 12px 21px;
+  }
+  .mobile.returnList {
+    position: static;
+    transform: none;
+    margin: 0 auto 12px;
+    box-shadow: none;
+    padding: 8px 18px;
+  }
+  .mobileMap .city {
+    display: flex;
+    height: clamp(470px, 60dvh, 740px);
+    margin-bottom: 0;
   }
   .services {
     overflow: auto;
@@ -674,8 +635,18 @@ aside {
     font-size: 13px;
     padding: 7px 12px;
   }
-  .plane span {
-    font-size: 11px;
+  .locateCenter {
+    font-size: 12px;
+    margin: 3px 0;
+  }
+  .mapSummary > div {
+    width: 100%;
+  }
+  .mapPicker select {
+    font-size: 13px;
+  }
+  .mapSummary .primary {
+    font-size: 13px;
   }
 }
 a {
@@ -683,17 +654,13 @@ a {
   text-decoration: none;
 }
 a.primary,
-a.pin,
 .back,
 .option,
 .profile {
   display: flex;
   align-items: center;
 }
-a.pin {
-  position: absolute;
-  justify-content: center;
-}
+
 a.primary {
   font-weight: 550;
 }

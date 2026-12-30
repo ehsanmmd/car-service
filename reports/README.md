@@ -1,5 +1,7 @@
 # ServiceFlow engineering report
 
+> These measurements cover Step 6 with the original schematic map. They predate the external Google Maps embed and do not describe its network cost.
+
 ## Loading the Persian service finder
 
 The median initial transfer fell by **46%** at both viewport sizes. The largest visible content appeared 480 ms earlier on desktop and 88 ms earlier on mobile in these runs. Desktop first paint was 36 ms slower, and observed layout shift increased slightly. Three samples per viewport are enough to show a repeatable byte reduction but too few to establish general timing improvements.
