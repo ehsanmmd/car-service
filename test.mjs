@@ -19,7 +19,10 @@ const browser = await chromium.launch({
 });
 try {
   for (let width of [1400, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
     page.setDefaultTimeout(3500);
     await page.goto("http://localhost:3000", { waitUntil: "networkidle" });
     await page.screenshot({ path: "/tmp/s" + width + ".png" });
@@ -143,14 +146,76 @@ try {
     await page
       .getByRole("button", { name: selectedDate.trim(), exact: true })
       .click();
-    await page.locator(".slots").getByText(selectedTime).click();
-    await book.click();
-    assert.equal(await modal.locator("b[dir=ltr]").innerText(), code);
-    await page.keyboard.press("Escape");
+    const slot = page.locator(".slots").getByText(selectedTime);
+    assert.ok(await slot.isDisabled());
+    const history = await page.context().newPage();
+    await history.goto("http://localhost:3000/bookings");
+    await history.getByText(code).waitFor();
+    await history.reload({ waitUntil: "networkidle" });
+    await history.getByText(code).waitFor();
+    await history.screenshot({ path: "/tmp/history" + width + ".png" });
+    await history.getByText("لغو رزرو", { exact: true }).click();
+    await history.getByText("تأیید لغو").click();
+    await history.getByText("لغو شده").waitFor();
+    await history.close();
+    await page.bringToFront();
+    await page.waitForFunction(
+      (label) =>
+        Array.from(document.querySelectorAll(".slots button")).some(
+          (b) => b.innerText === label && !b.disabled,
+        ),
+      selectedTime,
+      { timeout: 7000 },
+    );
     await page.locator(".back").click();
     await page.waitForURL("http://localhost:3000/");
+    await context.close();
     console.log(width, "passed");
   }
+  const url = "http://localhost:3000/api/bookings";
+  const clients = await Promise.all([
+    browser.newContext(),
+    browser.newContext(),
+  ]);
+  await Promise.all(clients.map((c) => c.request.get(url)));
+  const clock = tehranClock(Date.now());
+  let day = clock.today + 1;
+  while (slotsFor(day, clock, 5)[0].reason || slotsFor(day, clock, 1)[1].reason)
+    day++;
+  const data = { slug: "parsian", service: 5, day, minute: 630 };
+  const race = await Promise.all(
+    clients.map((c) => c.request.post(url, { data })),
+  );
+  assert.deepEqual(race.map((r) => r.status()).sort(), [201, 409]);
+  const winner = race.findIndex((r) => r.status() === 201);
+  const owner = clients[winner].request,
+    other = clients[1 - winner].request;
+  const { code } = await race[winner].json();
+  assert.equal((await (await owner.post(url, { data })).json()).code, code);
+  assert.deepEqual((await (await other.get(url)).json()).mine, []);
+  assert.equal((await other.delete(url, { data: { code } })).status(), 404);
+  const overlap = { ...data, service: 1, minute: 660 };
+  assert.equal((await other.post(url, { data: overlap })).status(), 409);
+  assert.equal((await owner.delete(url, { data: { code } })).status(), 200);
+  const retry = await other.post(url, { data: overlap });
+  assert.equal(retry.status(), 201);
+  assert.equal(
+    (await other.delete(url, { data: await retry.json() })).status(),
+    200,
+  );
+  for (const invalid of [
+    { service: 2 },
+    { day: clock.today - 1 },
+    { day: clock.today + 28 },
+    { minute: 631 },
+  ])
+    assert.equal(
+      (await owner.post(url, { data: { ...data, ...invalid } })).status(),
+      400,
+    );
+  console.log(
+    "Concurrent booking, overlap, ownership, validation and cancellation passed",
+  );
   const noJS = await browser.newPage({ javaScriptEnabled: false });
   await noJS.goto("http://localhost:3000/centers/karen?service=99");
   assert.match(await noJS.title(), /کارن/);

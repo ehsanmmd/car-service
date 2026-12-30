@@ -881,3 +881,76 @@ h2 a:hover,
     font-size: 13px;
   }
 }
+.myLink {
+  color: #00746c;
+  font-weight: 650;
+}
+.history {
+  max-width: 740px;
+  margin: 40px auto;
+}
+.history section,
+.history aside {
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 20px;
+}
+.history .row:first-child {
+  margin-bottom: 15px;
+}
+.history .row > span:not(:only-child) {
+  font-size: 14px;
+}
+.history .row:first-child span {
+  background: #eef1f5;
+  border-radius: 20px;
+  padding: 4px 14px;
+  color: #566476;
+}
+.history .row:first-child .confirmed {
+  color: #00695c;
+  background: #ddf6ef;
+}
+.ticket {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 4px;
+  margin-top: 18px;
+}
+.history section button {
+  padding: 10px;
+  color: #a32837;
+}
+.cancelBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cancelBox strong {
+  margin-left: auto;
+}
+.cancelBox button:first-of-type {
+  color: var(--dark);
+}
+@media (max-width: 690px) {
+  .detailBar:has(.myLink) .logo {
+    font-size: 16px;
+  }
+  .detailBar:has(.myLink) .logo svg {
+    width: 24px;
+  }
+  .detailBar .myLink,
+  .detailBar:has(.myLink) .back {
+    font-size: 12px;
+  }
+  .history section {
+    padding: 16px;
+  }
+  nav {
+    gap: 4px;
+    font-size: 12px;
+  }
+}

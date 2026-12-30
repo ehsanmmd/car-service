@@ -1,7 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { X, CheckCircle2, CalendarDays, ChevronLeft } from "lucide-react";
-import { dateParts, slotsFor, tehranClock } from "./schedule";
+import { refreshBookings } from "./use-bookings";
+import { dateParts } from "./schedule";
 import { fa, services } from "./catalog";
 import styles from "./booking.module.css";
 
@@ -43,7 +44,7 @@ export default function Booking({
   price,
   day,
   chosen,
-  seed,
+  slug,
 }) {
   const dialog = useRef(null),
     heading = useRef(null);
@@ -53,7 +54,10 @@ export default function Booking({
   const [appointment, setAppointment] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [expired, setExpired] = useState(false);
-  const unavailable = appointment && !receipt && (!chosen || expired);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const unavailable =
+    !pending && appointment && !receipt && (!chosen || expired);
   const active =
     step === 0 ? fields.slice(0, 1) : step === 1 ? fields.slice(1) : [];
   useEffect(() => {
@@ -64,9 +68,8 @@ export default function Booking({
   }, [step, receipt, appointment]);
   function start() {
     const d = dateParts(day);
-    const key = ["sf", center, service, day, chosen.minute].join(":");
+    setFailed(false);
     setAppointment({
-      key,
       minute: chosen.minute,
       when:
         d.weekday +
@@ -79,19 +82,15 @@ export default function Booking({
         "، ساعت " +
         chosen.label,
     });
-    let code;
-    try {
-      code = sessionStorage.getItem(key);
-    } catch {}
-    setReceipt(code ? { code, saved: true } : null);
+    setReceipt(null);
     setStep(0);
     setErrors({});
     setExpired(false);
     dialog.current.showModal();
   }
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-    if (receipt || unavailable) return;
+    if (pending || receipt || unavailable) return;
     const clean = {
       vehicle: values.vehicle.trim(),
       name: values.name.trim(),
@@ -109,28 +108,34 @@ export default function Booking({
       setStep(step + 1);
       return;
     }
-    const available = slotsFor(day, tehranClock(Date.now()), seed).some(
-      (s) => s.minute === appointment.minute && !s.reason,
-    );
-    if (!available) {
-      setExpired(true);
-      return;
-    }
-    let code =
-      "SF-" +
-      crypto
-        .getRandomValues(new Uint32Array(1))[0]
-        .toString(16)
-        .padStart(8, "0")
-        .toUpperCase();
-    let saved = false;
+    setPending(true);
+    setFailed(false);
     try {
-      code = sessionStorage.getItem(appointment.key) || code;
-      sessionStorage.setItem(appointment.key, code);
-      saved = true;
-    } catch {}
-    setReceipt({ code, saved });
-    setValues({ vehicle: "", name: "", phone: "" });
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          day,
+          service,
+          minute: appointment.minute,
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (res.status === 409 || res.status === 400) {
+        setExpired(true);
+        refreshBookings();
+        return;
+      }
+      if (!res.ok) throw Error();
+      setReceipt(await res.json());
+      refreshBookings();
+      setValues({ vehicle: "", name: "", phone: "" });
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
   }
   return (
     <>
@@ -146,6 +151,9 @@ export default function Booking({
         className={styles.box}
         ref={dialog}
         aria-labelledby="booking-title"
+        onCancel={(e) => {
+          if (pending) e.preventDefault();
+        }}
         onClose={() => {
           setAppointment(null);
           setReceipt(null);
@@ -155,6 +163,7 @@ export default function Booking({
           type="button"
           aria-label="بستن"
           className="close"
+          disabled={pending}
           onClick={() => dialog.current.close()}
         >
           <X />
@@ -163,7 +172,7 @@ export default function Booking({
           {receipt
             ? "رسید رزرو آزمایشی"
             : unavailable
-              ? "زمان نوبت گذشته است"
+              ? "این نوبت دیگر آزاد نیست"
               : ["اطلاعات خودرو", "اطلاعات تماس", "بازبینی رزرو"][step]}
         </h2>
         {unavailable ? (
@@ -208,10 +217,11 @@ export default function Booking({
               {receipt ? (
                 <>
                   <p role="status">
-                    {receipt.saved
-                      ? "این رسید فقط در همین زبانه ذخیره شده است."
-                      : "ذخیره رسید ممکن نشد. کد را یادداشت کنید."}{" "}
-                    نوبت واقعی ثبت نشده است.
+                    رزرو آزمایشی ثبت شد. برای پیگیری یا لغو، به{" "}
+                    <a href="/bookings" className="myLink">
+                      رزروهای من
+                    </a>{" "}
+                    بروید.
                   </p>
                   <button
                     className="primary"
@@ -266,11 +276,18 @@ export default function Booking({
                   )}
                   <small>
                     {step === 2
-                      ? "با تأیید، فقط یک رسید آزمایشی در این زبانه ایجاد می‌شود."
+                      ? "این رزرو آزمایشی فقط در همین مرورگر قابل پیگیری است."
                       : "برای آزمایش از اطلاعات نمونه استفاده کنید."}
                   </small>
+                  {failed && (
+                    <p role="alert">
+                      ثبت نوبت تأیید نشد. رزروهای من را بررسی کنید یا دوباره
+                      تلاش کنید.
+                    </p>
+                  )}
                   <div className={styles.actions}>
                     <button
+                      disabled={pending}
                       type="button"
                       onClick={() => {
                         if (!step) dialog.current.close();
@@ -282,8 +299,14 @@ export default function Booking({
                     >
                       {step ? "مرحله قبل" : "تغییر زمان"}
                     </button>
-                    <button className="primary" type="submit">
-                      {["ادامه", "بازبینی رزرو", "تأیید رزرو آزمایشی"][step]}
+                    <button
+                      className="primary"
+                      type="submit"
+                      disabled={pending}
+                    >
+                      {pending
+                        ? "در حال ثبت…"
+                        : ["ادامه", "بازبینی رزرو", "تأیید رزرو آزمایشی"][step]}
                     </button>
                   </div>
                 </form>

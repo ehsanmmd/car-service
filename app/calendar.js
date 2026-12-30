@@ -1,4 +1,5 @@
 "use client";
+import { useBookings } from "./use-bookings";
 import Booking from "./booking";
 import { useState } from "react";
 import {
@@ -12,6 +13,8 @@ import { useClock } from "./use-clock";
 import { fa, services } from "./catalog";
 
 export default function Calendar({
+  slug,
+  occupied,
   center,
   address,
   initial,
@@ -21,11 +24,15 @@ export default function Calendar({
   price,
 }) {
   const clock = useClock(initial);
+  const { busy, offline } = useBookings(occupied);
+  const blocked = busy.filter((b) => b.slug === slug);
+  function firstDay(start = clock.today, range = 28) {
+    return earliest(clock, seed, start, blocked, duration, range)?.day ?? start;
+  }
   const [selection, select] = useState(() => ({
-    day: earliest(clock, seed).day,
+    day: firstDay(),
   }));
-  const day =
-    selection.day < clock.today ? earliest(clock, seed).day : selection.day;
+  const day = selection.day < clock.today ? firstDay() : selection.day;
   const week = Math.floor((day - clock.today) / 7);
   const start = clock.today + week * 7;
   const days = Array.from({ length: 7 }, (_, i) => ({
@@ -35,12 +42,12 @@ export default function Calendar({
   const first = days[0],
     last = days[6],
     date = days[day - start];
-  const slots = slotsFor(day, clock, seed);
+  const slots = slotsFor(day, clock, seed, blocked, duration);
   const chosen = slots.find(
     (s) => selection.day === day && !s.reason && s.minute === selection.minute,
   );
   function changeWeek(delta) {
-    select({ day: earliest(clock, seed, start + delta * 7).day });
+    select({ day: firstDay(start + delta * 7, 7) });
   }
   return (
     <section className="calendar">
@@ -74,7 +81,9 @@ export default function Calendar({
       </div>
       <div className="dates" role="group" aria-label="روز نوبت">
         {days.map((d) => {
-          const full = slotsFor(d.value, clock, seed).every((s) => s.reason);
+          const full = slotsFor(d.value, clock, seed, blocked, duration).every(
+            (s) => s.reason,
+          );
           return (
             <button
               key={d.value}
@@ -127,7 +136,7 @@ export default function Calendar({
             {slots.every((s) => s.reason)
               ? "نوبت آزاد نیست. روز دیگری انتخاب کنید."
               : selection.minute !== undefined
-                ? "این نوبت گذشته است. زمان دیگری انتخاب کنید."
+                ? "این نوبت دیگر آزاد نیست. زمان دیگری انتخاب کنید."
                 : "یک ساعت آزاد را انتخاب کنید."}
           </small>
         )}
@@ -136,14 +145,17 @@ export default function Calendar({
         <span>قیمت پایه</span>
         <strong>{fa(price * 1000)} تومان</strong>
       </div>
+      {offline && (
+        <p role="alert">ارتباط قطع است. ظرفیت‌ها ممکن است تغییر کرده باشند.</p>
+      )}
       <Booking
+        slug={slug}
         center={center}
         address={address}
         service={service}
         price={price}
         day={selection.day}
         chosen={chosen}
-        seed={seed}
       />
     </section>
   );

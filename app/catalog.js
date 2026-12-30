@@ -145,3 +145,4 @@ export function offer(c, service) {
     seed: c.id * 7 + type,
   };
 }
+export const durations = [0, 30, 45, 40, 30, 90, 60];

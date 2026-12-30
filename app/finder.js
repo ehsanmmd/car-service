@@ -30,6 +30,8 @@ import {
 import Link from "next/link";
 import Brand from "./brand";
 import { useClock } from "./use-clock";
+import { useBookings } from "./use-bookings";
+import { durations } from "./catalog";
 import { earliest } from "./schedule";
 import { services, centers, fa, offer } from "./catalog";
 const icons = [
@@ -171,7 +173,8 @@ function City({ items, focus, setFocus }) {
     </section>
   );
 }
-export default function Finder({ initial }) {
+export default function Finder({ initial, occupied }) {
+  const { busy } = useBookings(occupied);
   const clock = useClock(initial);
   const [service, S] = useState(0),
     [q, Q] = useState(""),
@@ -220,7 +223,16 @@ export default function Finder({ initial }) {
         normalize(c.name + c.address).includes(normalize(q)),
     )
     .map((c) => offer(c, service))
-    .map((c) => ({ ...c, ...earliest(clock, c.seed) }))
+    .map((c) => ({
+      ...c,
+      ...(earliest(
+        clock,
+        c.seed,
+        clock.today,
+        busy.filter((b) => b.slug === c.slug),
+        durations[c.selected],
+      ) ?? { time: Infinity, when: "ظرفیت تکمیل است" }),
+    }))
     .filter((c) => c.price <= limit)
     .sort(
       (a, b) =>
@@ -252,6 +264,9 @@ export default function Finder({ initial }) {
             >
               <Heart /> نشان‌شده‌ها
             </button>
+            <Link className="myLink" href="/bookings">
+              رزروهای من
+            </Link>
             <button onClick={() => open("help")}>راهنما</button>
           </nav>
           <button className="location" onClick={() => open("city")}>

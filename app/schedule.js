@@ -32,11 +32,16 @@ export function dateParts(day) {
 }
 const digits = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 });
 const starts = [630, 660, 690, 720, 840, 930, 960, 1050, 1110, 1140];
-export function slotsFor(day, clock, seed) {
+export function slotsFor(day, clock, seed, busy = [], duration = 30) {
   return starts.map((minute, i) => {
     const elapsed =
       day < clock.today || (day === clock.today && minute <= clock.minute);
-    const taken = (day + seed) % 11 === 0 || (day + seed + i) % 4 === 0;
+    const taken =
+      busy.some(
+        (b) => b.day === day && b.minute < minute + duration && b.end > minute,
+      ) ||
+      (day + seed) % 11 === 0 ||
+      (day + seed + i) % 4 === 0;
     return {
       minute,
       label:
@@ -47,9 +52,18 @@ export function slotsFor(day, clock, seed) {
     };
   });
 }
-export function earliest(clock, seed, start = clock.today) {
-  for (let day = start; day < start + 7; day++) {
-    const slot = slotsFor(day, clock, seed).find((s) => !s.reason);
+export function earliest(
+  clock,
+  seed,
+  start = clock.today,
+  busy = [],
+  duration = 30,
+  range = 28,
+) {
+  for (let day = start; day < start + range; day++) {
+    const slot = slotsFor(day, clock, seed, busy, duration).find(
+      (s) => !s.reason,
+    );
     if (slot) {
       const offset = day - clock.today;
       const date = dateParts(day);

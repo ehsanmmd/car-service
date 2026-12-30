@@ -1,3 +1,5 @@
+import { occupancy } from "../../database";
+import { durations } from "../../catalog";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -11,7 +13,7 @@ import {
 import Calendar from "../../calendar";
 import Brand from "../../brand";
 import { centers, offer, fa, services } from "../../catalog";
-const durations = [0, 30, 45, 40, 30, 90, 60];
+
 async function getCenter(params) {
   const { slug } = await params;
   const center = centers.find((c) => c.slug === slug);
@@ -42,6 +44,9 @@ export default async function Details({ params, searchParams }) {
         <div className="wrap bar detailBar">
           <Link href="/">
             <Brand />
+          </Link>
+          <Link className="myLink" href="/bookings">
+            رزروهای من
           </Link>
           <Link className="back" href="/">
             <ArrowRight />
@@ -96,6 +101,8 @@ export default async function Details({ params, searchParams }) {
           </section>
           <Calendar
             key={current.href}
+            slug={c.slug}
+            occupied={occupancy()}
             center={c.name}
             address={c.address}
             initial={Date.now()}
