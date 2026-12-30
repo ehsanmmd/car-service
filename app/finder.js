@@ -24,19 +24,12 @@ import {
   X,
   Map as MapIcon,
   List,
-  CalendarDays,
   Sparkles,
   Settings2,
 } from "lucide-react";
-const services = [
-  "همه خدمات",
-  "تعویض روغن",
-  "کارواش",
-  "لاستیک و رینگ",
-  "باتری و برق",
-  "تعمیرات موتور",
-  "سرویس دوره‌ای",
-];
+import Link from "next/link";
+import Brand from "./brand";
+import { services, centers, times, fa, offer } from "./catalog";
 const icons = [
   LayoutGrid,
   Droplets,
@@ -45,118 +38,6 @@ const icons = [
   BatteryCharging,
   Wrench,
   Settings2,
-];
-const centers = [
-  [
-    "اتو سرویس پارسیان",
-    "یوسف‌آباد، خیابان اسدآبادی",
-    "p2",
-    4.9,
-    128,
-    350,
-    1,
-    44,
-    39,
-    "165",
-  ],
-  [
-    "مرکز خدمات خودرو کارن",
-    "ونک، خیابان ملاصدرا",
-    "q6",
-    4.8,
-    96,
-    420,
-    3,
-    62,
-    17,
-    "364",
-  ],
-  [
-    "کارواش و دیتیلینگ الماس",
-    "سعادت‌آباد، بلوار دریا",
-    "q8",
-    4.7,
-    84,
-    250,
-    2,
-    20,
-    18,
-    "2",
-  ],
-  [
-    "تعویض روغن بهران",
-    "امیرآباد، خیابان کارگر شمالی",
-    "p7",
-    4.6,
-    55,
-    320,
-    1,
-    24,
-    63,
-    "164",
-  ],
-  [
-    "اتو سرویس آریا",
-    "عباس‌آباد، خیابان بهشتی",
-    "p1",
-    4.9,
-    174,
-    480,
-    5,
-    80,
-    51,
-    "561",
-  ],
-  ["کارواش نیلگون", "فاطمی، خیابان گل‌ها", "p6", 4.5, 32, 280, 2, 52, 76, "21"],
-  [
-    "تعمیرگاه تخصصی برتر",
-    "جردن، بلوار نلسون ماندلا",
-    "p3",
-    4.8,
-    114,
-    390,
-    6,
-    84,
-    30,
-    "6543",
-  ],
-  [
-    "خدمات خودرو مهر",
-    "انقلاب، خیابان دانشگاه",
-    "q4",
-    4.4,
-    39,
-    300,
-    4,
-    75,
-    88,
-    "431",
-  ],
-].map(([name, address, img, rating, reviews, base, type, x, y, types], id) => ({
-  name,
-  address,
-  img,
-  rating,
-  reviews,
-  base,
-  type,
-  x,
-  y,
-  types,
-  id,
-}));
-const fa = (n) => n.toLocaleString("fa-IR");
-const times = [
-  "۱۰:۳۰",
-  "۱۱:۰۰",
-  "۱۱:۳۰",
-  "۱۲:۰۰",
-  "۱۴:۰۰",
-  "۱۵:۳۰",
-  "۱۶:۰۰",
-  "۱۷:۳۰",
-  "۱۸:۳۰",
-  "۱۹:۰۰",
 ];
 const labels = [
   ["شهرک غرب", 23, 32],
@@ -172,7 +53,7 @@ const labels = [
   ["پارک آب و آتش", 69, 39],
   ["تهران", 59, 56],
 ];
-function City({ items, open, focus, setFocus }) {
+function City({ items, focus, setFocus }) {
   const [zoom, Z] = useState(1),
     [offset, O] = useState([0, 0]),
     [full, F] = useState(false),
@@ -189,7 +70,7 @@ function City({ items, open, focus, setFocus }) {
         if (e.key === "Escape") F(false);
       }}
       onPointerDown={(e) => {
-        if (e.target.closest("button")) return;
+        if (e.target.closest("button,a")) return;
         drag.current = [e.clientX - offset[0], e.clientY - offset[1]];
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
@@ -234,7 +115,8 @@ function City({ items, open, focus, setFocus }) {
         ))}
         <i />
         {items.map((c) => (
-          <button
+          <Link
+            href={c.href}
             aria-label={c.name}
             key={c.id}
             className={"pin " + (focus === c.id ? "lit" : "")}
@@ -245,10 +127,9 @@ function City({ items, open, focus, setFocus }) {
             }}
             onMouseEnter={() => setFocus(c.id)}
             onMouseLeave={() => setFocus(null)}
-            onClick={() => open(c)}
           >
             {fa(c.price)} هزار
-          </button>
+          </Link>
         ))}
       </div>
       <button
@@ -335,14 +216,7 @@ export default function Finder() {
         (!high || c.rating >= 4.8) &&
         normalize(c.name + c.address).includes(normalize(q)),
     )
-    .map((c) => ({
-      ...c,
-      price:
-        !service || service === c.type
-          ? c.base
-          : [0, 340, 250, 420, 300, 480, 390][service] + 10 * c.id,
-      time: (c.id + (service || c.type) - c.type + 8) % 8,
-    }))
+    .map((c) => offer(c, service))
     .filter((c) => c.price <= limit)
     .sort(
       (a, b) =>
@@ -354,15 +228,7 @@ export default function Finder() {
     <>
       <header>
         <div className="wrap bar">
-          <div className="logo" dir="ltr">
-            Service<b>Flow</b>
-            <svg viewBox="0 0 56 38">
-              <path
-                fill="currentColor"
-                d="M1 30l6-10h9l-6 10zm13 0 11-18Q28 7 35 7h19l-5 8H34l-3 5h15l-5 8H26l-5 8H10zM8 16l5-8h10l-5 8z"
-              />
-            </svg>
-          </div>
+          <Brand />{" "}
           <nav>
             <button
               className={!only ? "active" : ""}
@@ -467,7 +333,7 @@ export default function Finder() {
                 <div className="info">
                   <div className="row">
                     <h2>
-                      {c.name}
+                      <Link href={c.href}>{c.name}</Link>
                       <BadgeCheck />
                     </h2>
                     <div className="rating">
@@ -487,9 +353,10 @@ export default function Finder() {
                     <span>
                       از <b>{fa(c.price * 1000)}</b> تومان
                     </span>
-                    <button className="primary" onClick={() => open(c)}>
+                    <Link className="primary" href={c.href}>
+                      {" "}
                       مشاهده نوبت‌ها <ChevronLeft />
-                    </button>
+                    </Link>{" "}
                   </footer>
                 </div>
               </article>
@@ -508,7 +375,7 @@ export default function Finder() {
               </aside>
             )}
           </div>
-          <City items={items} open={open} focus={focus} setFocus={F} />
+          <City items={items} focus={focus} setFocus={F} />
         </div>
         <button className="mobile primary" onClick={() => P(!map)}>
           {map ? (
@@ -592,33 +459,7 @@ export default function Finder() {
                 تهران
               </button>
             </>
-          ) : (
-            modal && (
-              <>
-                <h2>{modal.name}</h2>
-                <p>
-                  <MapPin />
-                  {modal.address}
-                </p>
-                <strong>
-                  {services[service || modal.type]} از {fa(modal.price * 1000)}{" "}
-                  تومان
-                </strong>
-                <p>
-                  <CalendarDays />
-                  نوبت‌های امروز
-                </p>
-                <div className="slots">
-                  {times.slice(modal.time, modal.time + 3).map((t) => (
-                    <b key={t}>{t}</b>
-                  ))}
-                </div>
-                <small>
-                  زمان‌ها نمونه هستند و امکان ثبت رزرو هنوز فعال نیست.
-                </small>
-              </>
-            )
-          )}
+          ) : null}{" "}
         </div>
       </dialog>
     </>

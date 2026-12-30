@@ -16,3 +16,7 @@ Use Node 24 and run `npm ci`, then `npm run dev`. For production run `npm run bu
 - p6 https://images.unsplash.com/photo-1607860108855-64acf2078ed9
 - p3 https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f
 - q4 https://images.unsplash.com/photo-1599256872237-5dcc0fbe9668
+
+## Center details
+
+Open a card or map pin to visit a server-rendered route such as `/centers/parsian?service=6`. The slug identifies the center. The optional service number selects an offer, falling back to the primary service if unsupported. The directory and detail page share the pricing and time calculations in `app/catalog.js`. Hours, durations and available times are illustrative.
