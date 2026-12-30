@@ -1,4 +1,5 @@
 "use client";
+import Booking from "./booking";
 import { useState } from "react";
 import {
   ChevronRight,
@@ -10,7 +11,15 @@ import { dateParts, slotsFor, earliest } from "./schedule";
 import { useClock } from "./use-clock";
 import { fa, services } from "./catalog";
 
-export default function Calendar({ initial, seed, service, duration, price }) {
+export default function Calendar({
+  center,
+  address,
+  initial,
+  seed,
+  service,
+  duration,
+  price,
+}) {
   const clock = useClock(initial);
   const [selection, select] = useState(() => ({
     day: earliest(clock, seed).day,
@@ -127,7 +136,15 @@ export default function Calendar({ initial, seed, service, duration, price }) {
         <span>قیمت پایه</span>
         <strong>{fa(price * 1000)} تومان</strong>
       </div>
-      <small>انتخاب زمان آزمایشی است و رزروی ثبت نمی‌شود.</small>
+      <Booking
+        center={center}
+        address={address}
+        service={service}
+        price={price}
+        day={selection.day}
+        chosen={chosen}
+        seed={seed}
+      />
     </section>
   );
 }

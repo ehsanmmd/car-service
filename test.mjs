@@ -98,6 +98,55 @@ try {
       path: "/tmp/details" + width + ".png",
       fullPage: true,
     });
+    const book = page.getByRole("button", { name: "ادامه رزرو" });
+    const modal = page.getByRole("dialog");
+    const submit = modal.locator("button[type=submit]");
+    const selectedTime = await free.innerText();
+    await book.click();
+    await submit.click();
+    assert.equal(await modal.getByRole("alert").count(), 1);
+    await modal.locator("#vehicle").fill("پژو ۲۰۶");
+    await submit.click();
+    await modal.locator("#name").fill("سارا احمدی");
+    await modal.locator("#phone").fill("۱۲۳");
+    await submit.click();
+    assert.equal(await modal.getByRole("alert").count(), 1);
+    await modal.locator("#phone").fill("۰۹۱۲۳۴۵۶۷۸۹");
+    await submit.click();
+    assert.ok((await modal.innerText()).includes("09123456789"));
+    const back = modal.getByText("مرحله قبل");
+    await back.click();
+    await back.click();
+    assert.equal(await modal.locator("#vehicle").inputValue(), "پژو ۲۰۶");
+    await modal.locator("#vehicle").fill("پژو ۲۰۷");
+    await submit.click();
+    await submit.click();
+    assert.ok((await modal.innerText()).includes("پژو ۲۰۷"));
+    assert.ok((await modal.innerText()).includes(selectedTime));
+    await page.screenshot({ path: "/tmp/review" + width + ".png" });
+    const selectedDate = await page
+      .locator(".dates [aria-pressed=true]")
+      .getAttribute("aria-label");
+    await submit.click();
+    const code = await modal.locator("b[dir=ltr]").innerText();
+    assert.match(code, /^SF-[0-9A-F]{8}$/);
+    await page.screenshot({ path: "/tmp/receipt" + width + ".png" });
+    assert.ok(await modal.evaluate((d) => d.scrollWidth === d.clientWidth));
+    assert.doesNotMatch(
+      await page.evaluate(() => JSON.stringify(sessionStorage)),
+      /09123456789|سارا|پژو/,
+    );
+    await modal.getByText("پایان").click();
+    await page.reload({ waitUntil: "networkidle" });
+    await next.click();
+    await next.click();
+    await page
+      .getByRole("button", { name: selectedDate.trim(), exact: true })
+      .click();
+    await page.locator(".slots").getByText(selectedTime).click();
+    await book.click();
+    assert.equal(await modal.locator("b[dir=ltr]").innerText(), code);
+    await page.keyboard.press("Escape");
     await page.locator(".back").click();
     await page.waitForURL("http://localhost:3000/");
     console.log(width, "passed");

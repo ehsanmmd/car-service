@@ -1,0 +1,129 @@
+.start {
+  width: 100%;
+  margin: 14px 0 8px;
+  min-height: 46px;
+}
+.box {
+  padding: 26px;
+  width: min(460px, 94vw);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.box h2 {
+  outline: none;
+  margin: 0 0 24px;
+}
+.box > button:last-child {
+  width: 100%;
+  margin-top: 20px;
+}
+.steps,
+.actions,
+.box dl div,
+.success {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.steps {
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+  font-size: 14px;
+  color: #637185;
+}
+.steps li {
+  flex: 1;
+  text-align: center;
+  border-bottom: 3px solid #e5ebef;
+  padding-bottom: 8px;
+}
+.steps .done {
+  color: #00746c;
+  border-color: var(--teal);
+  font-weight: 700;
+}
+.summary {
+  display: grid;
+  gap: 6px;
+  padding: 15px;
+  background: #f3f6f9;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+.summary span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: #506176;
+}
+.summary span:last-child {
+  color: #00766c;
+}
+.field {
+  margin-bottom: 16px;
+}
+.field input {
+  width: 100%;
+  border: 1px solid #becbd4;
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin: 6px 0;
+  font-size: 16px;
+}
+.field input:focus {
+  outline: 2px solid var(--teal);
+}
+.field input[aria-invalid="true"] {
+  border-color: #b12135;
+}
+.field small {
+  color: #a61c30;
+}
+.actions {
+  margin-top: 20px;
+}
+.actions button {
+  min-height: 44px;
+}
+.actions button:first-child {
+  padding: 0 10px;
+  color: #445469;
+}
+.box dl div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.box dt {
+  color: #596779;
+  flex: none;
+}
+.box dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.success {
+  background: #e1f7ef;
+  color: #006654;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.success b {
+  margin-right: auto;
+}
+@media (max-width: 420px) {
+  .box {
+    padding: 20px 16px;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+  .steps {
+    font-size: 13px;
+  }
+}

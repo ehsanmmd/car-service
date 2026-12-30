@@ -24,3 +24,7 @@ Open a card or map pin to visit a server-rendered route such as `/centers/parsia
 ## Jalali calendar
 
 The picker shows 28 days from today in Tehran, seven at a time. It uses Intl for the Persian calendar and the Asia/Tehran time zone. The finder and picker refresh at each minute boundary and on tab visibility changes. Sample capacity depends on the date, center and service. Changing the day or service clears the selected time. The selection stays in memory and does not reserve capacity.
+
+## Demo booking
+
+Choose a time and continue through vehicle details, contact information and review. Use sample data. The form accepts Persian, Arabic and Latin digits for Iranian mobile numbers. Confirmation rechecks the time and creates a demo code in sessionStorage keyed by center, service, day and minute. Reselect the same available slot in the same tab to reopen its receipt. If storage is unavailable, the code is only displayed. Contact and vehicle inputs stay in React state and are cleared on confirmation. No request goes to a center and no shared capacity is held.

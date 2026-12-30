@@ -96,6 +96,8 @@ export default async function Details({ params, searchParams }) {
           </section>
           <Calendar
             key={current.href}
+            center={c.name}
+            address={c.address}
             initial={Date.now()}
             seed={current.seed}
             service={selected}
