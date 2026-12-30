@@ -30,6 +30,17 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(".skip:focus").count(), 1);
+    await page.keyboard.press("Enter");
+    await page.locator("main:focus").waitFor();
+    await context.setOffline(true);
+    await page.locator(".connection").waitFor();
+    await page.locator("input[type=search]").fill("ونک");
+    assert.equal(await page.locator("article").count(), 1);
+    await page.locator("input[type=search]").fill("");
+    await context.setOffline(false);
+    await page.locator(".connection").waitFor({ state: "hidden" });
     let cards = page.locator("article");
     assert.equal(await cards.count(), 8);
     await page.locator("input[type=search]").fill("ونک");
@@ -130,8 +141,34 @@ try {
     const selectedDate = await page
       .locator(".dates [aria-pressed=true]")
       .getAttribute("aria-label");
+    // Lose the mobile response after commit. On desktop fail before the write.
+    let intercepted = false;
+    await page.route("**/api/bookings", async (route) => {
+      if (route.request().method() !== "POST" || intercepted)
+        return route.continue();
+      intercepted = true;
+      if (width === 390) {
+        const response = await route.fetch();
+        assert.equal(response.status(), 201);
+      }
+      await route.abort("failed");
+    });
     await submit.click();
+    if (width === 1400) {
+      await modal.getByRole("alert").waitFor();
+      assert.ok((await modal.innerText()).includes("پژو ۲۰۷"));
+      await modal.getByText("تلاش مجدد", { exact: true }).click();
+    }
     const code = await modal.locator("b[dir=ltr]").innerText();
+    assert.ok(intercepted);
+    assert.equal(
+      (
+        await (
+          await context.request.get("http://localhost:3000/api/bookings")
+        ).json()
+      ).mine.length,
+      1,
+    );
     assert.match(code, /^SF-[0-9A-F]{8}$/);
     await page.screenshot({ path: "/tmp/receipt" + width + ".png" });
     assert.ok(await modal.evaluate((d) => d.scrollWidth === d.clientWidth));

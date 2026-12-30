@@ -54,7 +54,7 @@ export default async function Details({ params, searchParams }) {
           </Link>
         </div>
       </header>
-      <main className="wrap details">
+      <main id="content" tabIndex={-1} className="wrap details">
         <section className="profile">
           <img src={"/" + c.img + ".webp"} alt="" />
           <div>

@@ -30,7 +30,7 @@ import {
 import Link from "next/link";
 import Brand from "./brand";
 import { useClock } from "./use-clock";
-import { useBookings } from "./use-bookings";
+import { useBookings, ConnectionWarning } from "./use-bookings";
 import { durations } from "./catalog";
 import { earliest } from "./schedule";
 import { services, centers, fa, offer } from "./catalog";
@@ -120,8 +120,9 @@ function City({ items, focus, setFocus }) {
         <i />
         {items.map((c) => (
           <Link
+            prefetch={false}
             href={c.href}
-            aria-label={c.name}
+            aria-label={fa(c.price) + " هزار تومان، " + c.name}
             key={c.id}
             className={"pin " + (focus === c.id ? "lit" : "")}
             style={{
@@ -174,7 +175,7 @@ function City({ items, focus, setFocus }) {
   );
 }
 export default function Finder({ initial, occupied }) {
-  const { busy } = useBookings(occupied);
+  const { busy, offline } = useBookings(occupied);
   const clock = useClock(initial);
   const [service, S] = useState(0),
     [q, Q] = useState(""),
@@ -247,6 +248,7 @@ export default function Finder({ initial, occupied }) {
           <Brand />{" "}
           <nav>
             <button
+              aria-pressed={!only}
               className={!only ? "active" : ""}
               onClick={() => {
                 A(false);
@@ -256,6 +258,7 @@ export default function Finder({ initial, occupied }) {
               جستجوی مراکز
             </button>
             <button
+              aria-pressed={only}
               className={only ? "active" : ""}
               onClick={() => {
                 A(true);
@@ -274,7 +277,7 @@ export default function Finder({ initial, occupied }) {
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main id="content" tabIndex={-1} className="wrap">
         <div className="title">
           <h1>{only ? "مراکز نشان‌شده" : "رزرو آنلاین خدمات خودرو"}</h1>
           <label>
@@ -288,6 +291,7 @@ export default function Finder({ initial, occupied }) {
             />
           </label>
         </div>
+        {offline && <ConnectionWarning />}
         <div className="services">
           {services.map((n, i) => {
             let Icon = icons[i];
@@ -338,7 +342,13 @@ export default function Finder({ initial, occupied }) {
                 onMouseLeave={() => F(null)}
               >
                 <div className="photo">
-                  <img src={"/" + c.img + ".webp"} alt="" />
+                  <img
+                    decoding="async"
+                    fetchPriority={c === items[0] ? "high" : "low"}
+                    loading={c === items[0] ? "eager" : "lazy"}
+                    src={"/thumb/" + c.img + ".webp"}
+                    alt=""
+                  />
                   <button
                     aria-label={"نشان کردن " + c.name}
                     aria-pressed={saved.includes(c.id)}
@@ -352,7 +362,9 @@ export default function Finder({ initial, occupied }) {
                 <div className="info">
                   <div className="row">
                     <h2>
-                      <Link href={c.href}>{c.name}</Link>
+                      <Link prefetch={false} href={c.href}>
+                        {c.name}
+                      </Link>
                       <BadgeCheck />
                     </h2>
                     <div className="rating">
@@ -372,7 +384,12 @@ export default function Finder({ initial, occupied }) {
                     <span>
                       از <b>{fa(c.price * 1000)}</b> تومان
                     </span>
-                    <Link className="primary" href={c.href}>
+                    <Link
+                      aria-label={"مشاهده نوبت‌ها، " + c.name}
+                      className="primary"
+                      prefetch={false}
+                      href={c.href}
+                    >
                       {" "}
                       مشاهده نوبت‌ها <ChevronLeft />
                     </Link>{" "}
@@ -411,6 +428,13 @@ export default function Finder({ initial, occupied }) {
         </button>
       </main>
       <dialog
+        aria-label={
+          modal === "filters"
+            ? "فیلترها"
+            : modal === "city"
+              ? "شهر شما"
+              : "راهنمای جستجو"
+        }
         ref={dialog}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();

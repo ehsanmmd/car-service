@@ -45,6 +45,7 @@ export default function Booking({
   day,
   chosen,
   slug,
+  mine,
 }) {
   const dialog = useRef(null),
     heading = useRef(null);
@@ -56,6 +57,23 @@ export default function Booking({
   const [expired, setExpired] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The server may have committed a reservation even when the POST response was lost.
+  useEffect(() => {
+    if (!failed || !appointment) return;
+    const match = mine.find(
+      (b) =>
+        !b.cancelled &&
+        b.slug === slug &&
+        b.day === day &&
+        b.service === service &&
+        b.minute === appointment.minute,
+    );
+    if (match) {
+      setReceipt(match);
+      setFailed(false);
+      setValues({ vehicle: "", name: "", phone: "" });
+    }
+  }, [failed, appointment, mine, slug, day, service]);
   const unavailable =
     !pending && appointment && !receipt && (!chosen || expired);
   const active =
@@ -133,6 +151,7 @@ export default function Booking({
       setValues({ vehicle: "", name: "", phone: "" });
     } catch {
       setFailed(true);
+      refreshBookings();
     } finally {
       setPending(false);
     }
@@ -306,7 +325,11 @@ export default function Booking({
                     >
                       {pending
                         ? "در حال ثبت…"
-                        : ["ادامه", "بازبینی رزرو", "تأیید رزرو آزمایشی"][step]}
+                        : failed && step === 2
+                          ? "تلاش مجدد"
+                          : ["ادامه", "بازبینی رزرو", "تأیید رزرو آزمایشی"][
+                              step
+                            ]}
                     </button>
                   </div>
                 </form>

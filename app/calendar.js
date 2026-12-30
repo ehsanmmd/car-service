@@ -1,5 +1,5 @@
 "use client";
-import { useBookings } from "./use-bookings";
+import { useBookings, ConnectionWarning } from "./use-bookings";
 import Booking from "./booking";
 import { useState } from "react";
 import {
@@ -24,7 +24,7 @@ export default function Calendar({
   price,
 }) {
   const clock = useClock(initial);
-  const { busy, offline } = useBookings(occupied);
+  const { busy, offline, mine } = useBookings(occupied);
   const blocked = busy.filter((b) => b.slug === slug);
   function firstDay(start = clock.today, range = 28) {
     return earliest(clock, seed, start, blocked, duration, range)?.day ?? start;
@@ -81,6 +81,12 @@ export default function Calendar({
       </div>
       <div className="dates" role="group" aria-label="روز نوبت">
         {days.map((d) => {
+          const short =
+            d.value === clock.today
+              ? "امروز"
+              : ["شنبه", "۱ش", "۲ش", "۳ش", "۴ش", "۵ش", "جمعه"][
+                  (d.value + 5) % 7
+                ];
           const full = slotsFor(d.value, clock, seed, blocked, duration).every(
             (s) => s.reason,
           );
@@ -88,8 +94,9 @@ export default function Calendar({
             <button
               key={d.value}
               aria-label={[
-                d.weekday,
+                short,
                 d.day,
+                short === d.weekday ? "" : d.weekday,
                 d.month,
                 d.year,
                 full ? "بدون نوبت آزاد" : "",
@@ -98,12 +105,7 @@ export default function Calendar({
               aria-pressed={day === d.value}
               onClick={() => select({ day: d.value })}
             >
-              {d.value === clock.today
-                ? "امروز"
-                : ["شنبه", "۱ش", "۲ش", "۳ش", "۴ش", "۵ش", "جمعه"][
-                    (d.value + 5) % 7
-                  ]}
-              <strong>{d.day}</strong>
+              {short} <strong>{d.day}</strong>
             </button>
           );
         })}
@@ -145,10 +147,9 @@ export default function Calendar({
         <span>قیمت پایه</span>
         <strong>{fa(price * 1000)} تومان</strong>
       </div>
-      {offline && (
-        <p role="alert">ارتباط قطع است. ظرفیت‌ها ممکن است تغییر کرده باشند.</p>
-      )}
+      {offline && <ConnectionWarning />}
       <Booking
+        mine={mine}
         slug={slug}
         center={center}
         address={address}

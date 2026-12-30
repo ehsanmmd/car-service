@@ -35,3 +35,7 @@ The server requires Node 24 and a writable persistent filesystem. The default da
 - `POST /api/bookings` validates the service, date and time against the demo schedule and derives price and duration from the catalog. Each center has one bay. A single conditional SQLite insert prevents overlapping active intervals, even for different services. Identical active requests from the same browser return the existing receipt. Other conflicts return HTTP 409.
 - `DELETE /api/bookings` takes a JSON body with the tracking code. Only the owning browser can cancel a future reservation. Cancelled rows remain visible in `/bookings` and stop blocking availability.
 - Visible pages refresh every four seconds and on tab activation. BroadcastChannel notifies same-origin tabs after confirmation and cancellation. The server makes the final decision if two customers select the same slot.
+
+## Performance and accessibility
+
+See the [engineering report](reports/README.md) for the before-and-after measurements, automated accessibility scans, failure recovery tests and reproduction commands.

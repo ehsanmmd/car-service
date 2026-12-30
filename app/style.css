@@ -2,12 +2,13 @@
   box-sizing: border-box;
 }
 body {
-  --teal: #00877e;
+  --teal: #00756e;
   --line: #dfe5ea;
   --dark: #162639;
   margin: 0;
   font:
-    15px "Vazirmatn Variable",
+    15px var(--vazir),
+    Arial,
     sans-serif;
   background: #f6f8fa;
   color: var(--dark);
@@ -952,5 +953,45 @@ h2 a:hover,
   nav {
     gap: 4px;
     font-size: 12px;
+  }
+}
+.skip {
+  position: fixed;
+  z-index: 10;
+  top: 8px;
+  right: 8px;
+  transform: translateY(-150%);
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+}
+.skip:focus {
+  transform: none;
+}
+:where(a, button, input, select):focus-visible {
+  outline: 3px solid #154795;
+  outline-offset: 2px;
+  scroll-margin-block: 90px;
+}
+.services button:focus-visible {
+  outline-offset: -4px;
+}
+main:focus {
+  outline: none;
+}
+.connection {
+  padding: 10px 14px;
+  background: #fff3d8;
+  color: #674404;
+  flex-wrap: wrap;
+  border-radius: 12px;
+}
+.connection button {
+  text-decoration: underline;
+  min-height: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
   }
 }
